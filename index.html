@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pendaftaran Program — BAZNAS Kabupaten Rokan Hulu</title>
+<meta name="description" content="Pendaftaran program bantuan BAZNAS Kabupaten Rokan Hulu secara online melalui SIPANDU.">
+<meta property="og:title" content="Pendaftaran Program BAZNAS Kabupaten Rokan Hulu">
+<meta property="og:description" content="Daftar program bantuan secara online, unggah berkas, dan cek status pendaftaran Anda.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0b6e3b">
+<style>
+  html, body { margin: 0; height: 100%; background: #0b6e3b; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #f4f7f5; }
+  .muat { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; color: #fff; text-align: center; padding: 24px; transition: opacity .3s; }
+  .muat.selesai { opacity: 0; pointer-events: none; }
+  .putar { width: 42px; height: 42px; border-radius: 50%; border: 4px solid rgba(255,255,255,.25); border-top-color: #fff; animation: putar 0.9s linear infinite; }
+  @keyframes putar { to { transform: rotate(360deg); } }
+  .muat b { font-size: 18px; } .muat small { opacity: .85; font-size: 14px; max-width: 320px; line-height: 1.5; }
+  .muat a { color: #fff; font-weight: 700; background: rgba(255,255,255,.15); padding: 10px 16px; border-radius: 10px; text-decoration: none; margin-top: 6px; display: none; }
+  .muat.lama a { display: inline-block; }
+</style>
+</head>
+<body>
+<div class="muat" id="muat">
+  <div class="putar" aria-hidden="true"></div>
+  <b>SIPANDU · BAZNAS Kabupaten Rokan Hulu</b>
+  <small id="teks">Membuka halaman pendaftaran…</small>
+  <a id="langsung" target="_top" rel="noopener">Buka langsung</a>
+</div>
+<script>
+  // GANTI dengan URL web app SIPANDU (Kelola deployment → URL aplikasi web), tetap diakhiri ?hal=daftar
+  var URL_DAFTAR = 'https://script.google.com/macros/s/AKfycbzqN5smH-ZWAR-0sYR29kMgRIalJzY_JWLYHY_pbWLrI7ZIGKeoxl359qZepqeT1ftA/exec?hal=daftar';
+
+  var f = document.createElement('iframe');
+  f.src = URL_DAFTAR;
+  f.title = 'Pendaftaran Program BAZNAS Kabupaten Rokan Hulu';
+  f.allow = 'camera; clipboard-write; fullscreen';
+  f.onload = function () { document.getElementById('muat').classList.add('selesai'); };
+  document.body.appendChild(f);
+  document.getElementById('langsung').href = URL_DAFTAR;
+  // bila lama tidak terbuka (jaringan lambat), tampilkan tombol buka langsung
+  setTimeout(function () {
+    var m = document.getElementById('muat');
+    if (m.classList.contains('selesai')) return;
+    m.classList.add('lama');
+    document.getElementById('teks').textContent = 'Halaman belum terbuka. Periksa koneksi internet, atau klik tombol di bawah.';
+  }, 12000);
+</script>
+</body>
+</html>

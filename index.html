@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <!-- VERSI-SIPANDU: 2026-12-21.2 -->
+  <!-- VERSI-SIPANDU: 2026-12-21.4 -->
   <base target="_top">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -126,6 +126,12 @@
     .unggah-aksi button { font: inherit; font-size: 13px; font-weight: 700; border-radius: 10px; padding: 8px 12px; cursor: pointer; border: 1.5px solid var(--hijau); background: #fff; color: var(--hijau); display: inline-flex; align-items: center; gap: 6px; }
     .unggah-aksi button.utama { background: var(--hijau); color: #fff; }
     .unggah-aksi svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .tahap-desil .langkah, .tahap-desil #form-progres-teks, .tahap-desil #form-blanko, .tahap-desil #form-isian, .tahap-desil #jatah-berkas, .tahap-desil #form-kirim, .tahap-desil #form-kirim + p { display: none !important; }
+    .desil-gerbang { margin-top: 12px; }
+    .desil-syarat { margin: 0 0 10px; padding: 10px 12px; border-radius: 10px; background: #eef7f1; font-size: 14px; }
+    .desil-tolak { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: #fdecea; color: #922; font-size: 14.5px; line-height: 1.55; }
+    .desil-lolos { margin-top: 10px; color: var(--hijau); font-weight: 700; font-size: 14px; }
+    .lencana-desil { display: inline-block; margin: 0 0 6px 6px; padding: 3px 9px; border-radius: 999px; background: #fff4d6; color: #7a5a00; font-size: 12px; font-weight: 700; }
     .desil-box { margin: 18px 0 6px; padding: 14px 16px; border-radius: 14px; border: 1.5px solid var(--garis, #dfe8e2); background: #fff; }
     .desil-box h3 { margin: 0 0 4px; font-size: 16px; } .desil-box p { margin: 4px 0 10px; font-size: 13.5px; color: #4b5a52; line-height: 1.5; }
     .desil-box ol { margin: 6px 0 10px; padding-left: 20px; font-size: 13.5px; line-height: 1.55; }
@@ -241,8 +247,8 @@
         <div id="form-blanko"></div>
         <form id="form-daftar" novalidate>
           <input class="situs" name="situs" tabindex="-1" autocomplete="off" aria-hidden="true">
-          <div id="form-isian"></div>
           <div id="form-desil"></div>
+          <div id="form-isian"></div>
           <div class="jatah-berkas hidden" id="jatah-berkas"></div>
           <div class="alert error hidden" id="form-galat"></div>
           <button type="submit" class="btn btn-utama btn-penuh" id="form-kirim" style="margin-top:22px">Kirim pendaftaran</button>
@@ -385,6 +391,7 @@ function gambarProgram() {
     const info = [p.batas ? 'Batas: ' + tglIndo(p.batas) : '', p.kuota ? 'Sisa kuota: ' + p.sisa : ''].filter(Boolean).join(' · ');
     return '<article class="program' + (p.buka ? '' : ' tertutup') + '"><div class="pita"></div><div class="isi">' +
       '<span class="lencana' + (p.buka ? '' : ' tutup') + '">' + esc(p.keterangan) + '</span>' +
+      (p.desilMaks ? '<span class="lencana-desil">Khusus desil 1–' + p.desilMaks + '</span>' : '') +
       '<h3>' + esc(p.nama) + '</h3>' + (p.deskripsi ? '<p>' + esc(p.deskripsi) + '</p>' : '') +
       (syarat.length ? '<div class="syarat"><b>Persyaratan</b><ul>' + syarat.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' : '') +
       htmlBlanko(p, true) +
@@ -475,8 +482,9 @@ function bukaFormulir(p, mode, jawabanLama, catatan) {
   $('#form-galat').classList.add('hidden');
   const lama = S.lama;
   S.desilBukti = '';
-  $('#form-desil').innerHTML = mode === 'baru' ? htmlDesilMandiri() : '';
+  $('#form-desil').innerHTML = mode === 'baru' ? htmlDesilMandiri() + htmlGerbangDesil(p) : '';
   pasangDesilMandiri();
+  pasangGerbangDesil(p, mode);
   $('#form-isian').innerHTML = p.formulir.map(function (f) {
     if (f.tipe === 'judul') {
       // teks lama di formulir yang sudah ada ("maksimal 5 MB per berkas") mengikuti batas program saat ini
@@ -594,6 +602,49 @@ function htmlDesilMandiri(px, ringkas) {
     '<div class="desil-bukti hidden" id="' + px + '-bukti-blok"><button type="button" id="' + px + '-bukti-btn">' + 'Lampirkan tangkapan layar hasil cek' + '</button>' +
       '<input type="file" id="' + px + '-bukti" accept="image/*" hidden><span id="' + px + '-bukti-teks" style="color:#6b7a72"></span></div></div>';
 }
+/* ---------- Langkah 1: cek desil dulu. Formulir baru terbuka bila desil memenuhi syarat program ---------- */
+function desilMasukSyarat(p, n) {
+  const maks = Number(p.desilMaks) || 0;
+  if (!n) return false;
+  if (!maks) return true;
+  return n !== 'TT' && Number(n) <= maks;
+}
+function htmlGerbangDesil(p) {
+  return '<div class="desil-gerbang" id="desil-gerbang">' +
+    (p.desilMaks ? '<div class="desil-syarat">Program ini khusus untuk keluarga <b>desil 1 sampai ' + p.desilMaks + '</b> di DTSEN.</div>' : '') +
+    '<div id="desil-hasil-cek"></div>' +
+    '<button type="button" class="btn btn-utama btn-penuh" id="desil-lanjut">Lanjut isi formulir pendaftaran</button></div>';
+}
+function pasangGerbangDesil(p, mode) {
+  const v = $('#v-form');
+  v.classList.toggle('tahap-desil', mode === 'baru');
+  if (mode !== 'baru') return;
+  const sel = $('#desil-mandiri'), hasil = $('#desil-hasil-cek'), lanjut = $('#desil-lanjut');
+  const periksa = function (tampilPesan) {
+    const n = sel.value;
+    if (!n) { hasil.innerHTML = tampilPesan ? '<div class="desil-tolak">Pilih dulu hasil cek desil keluarga Anda.</div>' : ''; return false; }
+    if (!desilMasukSyarat(p, n)) {
+      hasil.innerHTML = '<div class="desil-tolak"><b>Maaf, Anda belum dapat mendaftar program ini.</b><br>' +
+        'Hasil cek Anda: ' + esc(n === 'TT' ? 'tidak terdaftar di DTSEN' : 'desil ' + n) + '. Program <b>' + esc(p.nama) + '</b> khusus keluarga desil 1 sampai ' + p.desilMaks + '.' +
+        '<br>Silakan pilih program lain, atau hubungi kantor BAZNAS Kabupaten Rokan Hulu bila data desil Anda keliru.</div>';
+      return false;
+    }
+    hasil.innerHTML = '';
+    return true;
+  };
+  sel.addEventListener('change', function () {
+    const ok = periksa(false);
+    lanjut.classList.toggle('hidden', !ok && !!sel.value);
+    if (!ok) v.classList.add('tahap-desil');   // desil diubah menjadi di luar syarat → formulir ditutup lagi
+  });
+  lanjut.onclick = function () {
+    if (!periksa(true)) return;
+    v.classList.remove('tahap-desil');
+    lanjut.classList.add('hidden');
+    hasil.innerHTML = '<div class="desil-lolos">✓ Desil sesuai. Silakan lanjut mengisi formulir di bawah.</div>';
+    setTimeout(function () { const el = $('#form-isian'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50);
+  };
+}
 function pasangDesilMandiri(px) {
   px = px || 'desil';
   const sel = $('#' + px + '-mandiri'); if (!sel) return;
@@ -692,6 +743,9 @@ $('#form-daftar').onsubmit = function (e) {
   const galat = $('#form-galat');
   galat.classList.add('hidden');
   if (!periksaDiBrowser(j)) { galat.textContent = 'Masih ada isian yang perlu dilengkapi (ditandai merah).'; galat.classList.remove('hidden'); return; }
+  if (S.mode === 'baru' && $('#desil-mandiri') && $('#desil-mandiri').value && !desilMasukSyarat(S.aktif, $('#desil-mandiri').value)) {
+    $('#v-form').classList.add('tahap-desil'); $('#form-desil').scrollIntoView({ behavior: 'smooth', block: 'start' }); return;
+  }
   if (S.mode === 'baru' && $('#desil-mandiri') && !$('#desil-mandiri').value) {
     galat.textContent = 'Cek desil DTSEN keluarga Anda dulu, lalu pilih hasilnya.'; galat.classList.remove('hidden');
     $('#form-desil').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('#desil-mandiri').classList.add('salah-pilih'); return;

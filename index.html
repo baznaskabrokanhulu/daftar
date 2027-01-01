@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <!-- VERSI-SIPANDU: 2026-12-31.2 -->
+  <!-- VERSI-SIPANDU: 2027-01-01.2 -->
   <base target="_top">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -128,6 +128,12 @@
     .unggah-aksi svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .tahap-desil .langkah, .tahap-desil #form-progres-teks, .tahap-desil #form-blanko, .tahap-desil #form-isian, .tahap-desil #jatah-berkas, .tahap-desil #form-kirim, .tahap-desil #form-kirim + p { display: none !important; }
     .desil-gerbang { margin-top: 12px; }
+    .usia-box { margin: 0 0 12px; padding: 14px 16px; border: 1.5px solid var(--garis); border-radius: 14px; background: #fff; }
+    .usia-box label { display: block; font-weight: 800; font-size: 15px; }
+    .usia-box p { margin: 2px 0 8px; font-size: 13px; color: var(--muted); }
+    .usia-box input { width: 100%; padding: 12px 14px; border: 1.5px solid var(--garis); border-radius: 12px; font-size: 15px; background: #fff; }
+    .usia-box input.salah-pilih { border-color: #c0392b; background: #fff5f4; }
+    .usia-hasil { margin-top: 6px; font-weight: 700; font-size: 14px; color: var(--hijau); }
     .desil-syarat { margin: 0 0 10px; padding: 10px 12px; border-radius: 10px; background: #eef7f1; font-size: 14px; }
     .desil-tolak { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: #fdecea; color: #922; font-size: 14.5px; line-height: 1.55; }
     .desil-lolos { margin-top: 10px; color: var(--hijau); font-weight: 700; font-size: 14px; }
@@ -138,6 +144,7 @@
     .desil-box a { color: var(--hijau); font-weight: 700; }
     .desil-box select.salah-pilih { border-color: #c0392b; background: #fff5f4; }
     .desil-box select { width: 100%; font: inherit; padding: 11px 12px; border-radius: 12px; border: 1.5px solid #cfd9d3; background: #fff; }
+    .desil-box .desil-bukti.bukti-salah button { border-color: #c0392b; color: #c0392b; background: #fff5f4; }
     .desil-box .desil-bukti { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 13px; }
     .desil-box .desil-bukti button { font: inherit; font-size: 13px; font-weight: 700; border-radius: 10px; padding: 8px 12px; cursor: pointer; border: 1.5px solid var(--hijau); background: #fff; color: var(--hijau); }
     .jatah-berkas { margin: 14px 0 4px; padding: 10px 12px; border-radius: 12px; background: var(--hijau-muda); font-size: 13px; }
@@ -471,6 +478,7 @@ function gambarProgram() {
     return '<article class="program' + (p.buka ? '' : ' tertutup') + '">' +
       '<div class="lc-baris"><span class="lc lc-status">' + esc(p.keterangan) + '</span>' +
       (p.desilMaks ? '<span class="lc">Khusus Desil 1-' + p.desilMaks + '</span>' : '') +
+      (p.usiaMin ? '<span class="lc">Usia min. ' + p.usiaMin + ' Tahun</span>' : '') +
       '</div>' +
       '<h3>' + esc(p.nama) + '</h3>' + (p.deskripsi ? '<p>' + esc(p.deskripsi) + '</p>' : '') +
       (p.buka ? '<button type="button" class="tombol-daftar" data-daftar="' + esc(p.id) + '">Daftar Program Ini</button>'
@@ -675,12 +683,12 @@ function htmlDesilMandiri(px, ringkas) {
   return '<div class="desil-box"' + (ringkas ? ' style="border:0;padding:0;margin:12px 0 0"' : '') + '>' + (ringkas ? '<label for="' + px + '-mandiri" style="font-weight:700;display:block;margin-bottom:6px">Hasil cek desil</label>' : '<h3>Cek desil DTSEN keluarga Anda <span style="color:#c0392b">*</span></h3>' +
     '<p>Wajib diisi. Desil adalah tingkat kesejahteraan keluarga di Data Tunggal Sosial Ekonomi Nasional (DTSEN). Desil 1 = paling membutuhkan. Petugas BAZNAS akan mengecek ulang.</p>' +
     '<ol><li>Klik salah satu tombol untuk membuka situs resmi:<div class="dsl-situs"><a href="https://cekbansos.kemensos.go.id/" target="_blank" rel="noopener">Cek Bansos Kemensos ↗</a><a href="https://dtsen-form.bps.go.id/" target="_blank" rel="noopener">Cek DTSEN BPS ↗</a></div></li>' +
-    '<li>Masukkan NIK sesuai KTP dan kode yang tampil, lalu lihat desil keluarga Anda.</li><li>Pilih hasilnya di bawah dan lampirkan tangkapan layarnya bila bisa.</li></ol>') +
+    '<li>Masukkan NIK sesuai KTP dan kode yang tampil, lalu lihat desil keluarga Anda.</li><li>Pilih hasilnya di bawah, lalu <b>wajib</b> lampirkan tangkapan layar hasil cek tersebut.</li></ol>') +
     '<select id="' + px + '-mandiri" aria-label="Desil DTSEN"><option value="">' + '— Pilih hasil cek desil —' + '</option>' +
       ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'].map(function (n) { return '<option value="' + n + '">Desil ' + n + '</option>'; }).join('') +
       '<option value="TT">Tidak terdaftar di DTSEN</option></select>' +
     '<div class="desil-bukti hidden" id="' + px + '-bukti-blok"><button type="button" id="' + px + '-bukti-btn">' + 'Lampirkan tangkapan layar hasil cek' + '</button>' +
-      '<input type="file" id="' + px + '-bukti" accept="image/*" hidden><span id="' + px + '-bukti-teks" style="color:#6b7a72"></span></div></div>';
+      '<input type="file" id="' + px + '-bukti" accept="image/*" hidden><span id="' + px + '-bukti-teks" style="color:#c0392b;font-weight:700">* Wajib dilampirkan</span></div></div>';
 }
 /* ---------- Langkah 1: cek desil dulu. Formulir baru terbuka bila desil memenuhi syarat program ---------- */
 function desilMasukSyarat(p, n) {
@@ -690,8 +698,13 @@ function desilMasukSyarat(p, n) {
   return n !== 'TT' && Number(n) <= maks;
 }
 function htmlGerbangDesil(p) {
+  const um = Number(p.usiaMin) || 0;
+  const syarat = [p.desilMaks ? 'keluarga <b>desil 1 sampai ' + p.desilMaks + '</b> di DTSEN' : '', um ? 'pemohon berusia <b>minimal ' + um + ' tahun</b>' : ''].filter(Boolean);
   return '<div class="desil-gerbang" id="desil-gerbang">' +
-    (p.desilMaks ? '<div class="desil-syarat">Program ini khusus untuk keluarga <b>desil 1 sampai ' + p.desilMaks + '</b> di DTSEN.</div>' : '') +
+    (um ? '<div class="usia-box"><label for="gerbang-tgl">Tanggal lahir pemohon <span style="color:#c0392b">*</span></label>' +
+      '<p>Wajib diisi untuk menghitung usia. Isi sesuai KTP.</p>' +
+      '<input type="date" id="gerbang-tgl" max="' + hariIniISO() + '"><div id="gerbang-usia" class="usia-hasil"></div></div>' : '') +
+    (syarat.length ? '<div class="desil-syarat">Program ini khusus untuk ' + syarat.join(' dan ') + '.</div>' : '') +
     '<div id="desil-hasil-cek"></div>' +
     '<button type="button" class="btn btn-utama btn-penuh" id="desil-lanjut">Lanjut isi formulir pendaftaran</button></div>';
 }
@@ -709,22 +722,60 @@ function pasangGerbangDesil(p, mode) {
         '<br>Silakan pilih program lain, atau hubungi kantor BAZNAS Kabupaten Rokan Hulu bila data desil Anda keliru.</div>';
       return false;
     }
+    const um = Number(p.usiaMin) || 0;
+    if (um) {   // usia minimal program
+      const tg = $('#gerbang-tgl').value, u = hitungUsia(tg);
+      if (!tg) { hasil.innerHTML = tampilPesan ? '<div class="desil-tolak">Isi <b>tanggal lahir pemohon</b> terlebih dahulu (wajib).</div>' : ''; if (tampilPesan) $('#gerbang-tgl').classList.add('salah-pilih'); return false; }
+      if (u < 0 || u > 130) { hasil.innerHTML = '<div class="desil-tolak">Tanggal lahir tidak valid.</div>'; return false; }
+      if (u < um) {
+        hasil.innerHTML = '<div class="desil-tolak"><b>Maaf, Anda belum dapat mendaftar program ini.</b><br>Usia Anda ' + u + ' tahun. Program <b>' + esc(p.nama) + '</b> untuk pemohon berusia minimal ' + um + ' tahun.' +
+          '<br>Silakan pilih program lain, atau hubungi kantor BAZNAS Kabupaten Rokan Hulu.</div>';
+        return false;
+      }
+    }
+    if (!S.desilBukti) {   // tangkapan layar hasil cek desil wajib dilampirkan
+      hasil.innerHTML = tampilPesan ? '<div class="desil-tolak">Lampirkan <b>tangkapan layar hasil cek desil</b> Anda terlebih dahulu (wajib).</div>' : '';
+      if (tampilPesan) $('#desil-bukti-blok').classList.add('bukti-salah');
+      return false;
+    }
     hasil.innerHTML = '';
     return true;
   };
   sel.addEventListener('change', function () {
     const ok = periksa(false);
-    lanjut.classList.toggle('hidden', !ok && !!sel.value);
+    lanjut.classList.toggle('hidden', (!!sel.value && !desilMasukSyarat(p, sel.value)) || usiaKurang(p));   // sembunyikan bila di luar syarat
     if (!ok) v.classList.add('tahap-desil');   // desil diubah menjadi di luar syarat → formulir ditutup lagi
+  });
+  const tglG = $('#gerbang-tgl');
+  if (tglG) tglG.addEventListener('change', function () {
+    tglG.classList.remove('salah-pilih');
+    const u = hitungUsia(tglG.value);
+    $('#gerbang-usia').textContent = tglG.value && u >= 0 ? 'Usia: ' + u + ' tahun' : '';
+    const ok = periksa(!!tglG.value && usiaKurang(p));
+    lanjut.classList.toggle('hidden', (!!sel.value && !desilMasukSyarat(p, sel.value)) || usiaKurang(p));
+    if (!ok) v.classList.add('tahap-desil');
   });
   lanjut.onclick = function () {
     if (!periksa(true)) return;
+    if (tglG) {   // tanggal lahir langsung diisikan ke formulir (dan dikunci) agar sama dengan yang diperiksa
+      const f = (p.formulir || []).filter(function (x) { return x.isi === 'tanggalLahir'; })[0];
+      const inp = f && document.querySelector('.isian[data-id="' + f.id + '"] input');
+      if (inp) { inp.value = tglG.value; inp.readOnly = true; inp.title = 'Diisi dari langkah awal (cek usia)'; }
+    }
     v.classList.remove('tahap-desil');
     lanjut.classList.add('hidden');
-    hasil.innerHTML = '<div class="desil-lolos">✓ Desil sesuai. Silakan lanjut mengisi formulir di bawah.</div>';
+    hasil.innerHTML = '<div class="desil-lolos">✓ ' + (tglG ? 'Desil dan usia sesuai' : 'Desil sesuai') + '. Silakan lanjut mengisi formulir di bawah.</div>';
     setTimeout(function () { const el = $('#form-isian'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50);
   };
 }
+function hariIniISO() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function hitungUsia(tgl) {
+  const m = String(tgl || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); if (!m) return -1;
+  const k = hariIniISO().split('-').map(Number); let u = k[0] - Number(m[1]);
+  if (k[1] < Number(m[2]) || (k[1] === Number(m[2]) && k[2] < Number(m[3]))) u--;
+  return u;
+}
+function usiaKurang(p) { const um = Number(p.usiaMin) || 0, t = $('#gerbang-tgl'); if (!um || !t || !t.value) return false; const u = hitungUsia(t.value); return u >= 0 && u < um; }
 function pasangDesilMandiri(px) {
   px = px || 'desil';
   const sel = $('#' + px + '-mandiri'); if (!sel) return;
@@ -743,6 +794,8 @@ function pasangDesilMandiri(px) {
       URL.revokeObjectURL(url);
       S[px + 'Bukti'] = c.toDataURL('image/jpeg', 0.8);
       teks.textContent = '✓ Tangkapan layar terlampir (' + Math.round(S[px + 'Bukti'].length * 0.75 / 1024) + ' KB)';
+      teks.style.color = '#0b6e3b'; $('#' + px + '-bukti-blok').classList.remove('bukti-salah');
+      if (px === 'desil' && $('#desil-hasil-cek')) $('#desil-hasil-cek').innerHTML = '';
     };
     img.onerror = function () { teks.textContent = 'Gambar tidak dapat dibaca.'; };
     img.src = url;
@@ -830,13 +883,22 @@ $('#form-daftar').onsubmit = function (e) {
     galat.textContent = 'Cek desil DTSEN keluarga Anda dulu, lalu pilih hasilnya.'; galat.classList.remove('hidden');
     $('#form-desil').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('#desil-mandiri').classList.add('salah-pilih'); return;
   }
+  if (S.mode === 'baru' && $('#gerbang-tgl') && (!$('#gerbang-tgl').value || usiaKurang(S.aktif))) {
+    galat.textContent = !$('#gerbang-tgl').value ? 'Isi tanggal lahir pemohon di langkah awal (wajib).' : 'Usia pemohon belum memenuhi syarat program ini.'; galat.classList.remove('hidden');
+    $('#v-form').classList.add('tahap-desil'); $('#form-desil').scrollIntoView({ behavior: 'smooth', block: 'center' }); return;
+  }
+  if (S.mode === 'baru' && $('#desil-mandiri') && !S.desilBukti) {
+    galat.textContent = 'Lampirkan tangkapan layar hasil cek desil Anda (wajib).'; galat.classList.remove('hidden');
+    $('#v-form').classList.add('tahap-desil'); $('#form-desil').scrollIntoView({ behavior: 'smooth', block: 'center' }); return;
+  }
   if (ukuranTerpakai() > batasBerkas().totalMB * 1048576) { galat.textContent = 'Total ukuran berkas melebihi ' + teksMB(batasBerkas().totalMB) + '. Ganti berkas PDF yang besar dengan foto (tombol Ambil foto).'; galat.classList.remove('hidden'); $('#jatah-berkas').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
   const btn = $('#form-kirim');
   const adaBerkas = Object.keys(S.berkas).length;
   tombolMuat(btn, true, adaBerkas ? 'Mengirim berkas… mohon tunggu' : 'Mengirim…');
   const kirim = S.mode === 'baru'
     ? api('kirimPendaftaran', { programId: S.aktif.id, jawaban: j, berkas: S.berkas, t0: S.t0, situs: e.target.situs.value,
-        desilMandiri: $('#desil-mandiri') && $('#desil-mandiri').value ? { nilai: $('#desil-mandiri').value, bukti: S.desilBukti ? { dataUrl: S.desilBukti } : null } : null })
+        desilMandiri: $('#desil-mandiri') && $('#desil-mandiri').value ? { nilai: $('#desil-mandiri').value, bukti: S.desilBukti ? { dataUrl: S.desilBukti } : null } : null,
+        tglLahir: $('#gerbang-tgl') ? $('#gerbang-tgl').value : '' })
     : api('perbaikiPendaftaran', S.noPerbaikan, S.hpPerbaikan, { jawaban: j, berkas: S.berkas, situs: e.target.situs.value });
   kirim.then(function (r) {
     tombolMuat(btn, false);
@@ -897,7 +959,7 @@ $('#form-lapor').onsubmit = function (e) {
   e.preventDefault();
   const no = $('#lapor-no').value.trim().toUpperCase(), hp = $('#lapor-hp').value.trim(), nilai = $('#lapor-mandiri').value;
   const galat = $('#lapor-galat'); galat.classList.add('hidden');
-  const salah = !no || !hp ? 'Isi nomor pendaftaran dan No. HP.' : !nilai ? 'Pilih hasil cek desil Anda.' : '';
+  const salah = !no || !hp ? 'Isi nomor pendaftaran dan No. HP.' : !nilai ? 'Pilih hasil cek desil Anda.' : !S.laporBukti ? 'Lampirkan tangkapan layar hasil cek desil Anda (wajib).' : '';
   if (salah) { galat.textContent = salah; galat.classList.remove('hidden'); return; }
   const btn = $('#lapor-kirim'); tombolMuat(btn, true, 'Mengirim…');
   api('laporDesilPendaftar', no, hp, { nilai: nilai, bukti: S.laporBukti || '' }).then(function (r) {
